@@ -153,6 +153,21 @@ if __name__ == "__main__":
             "best_trial_run_id": best.user_attrs["run_id"],
         })
 
+        # TP 5.d : evolution du F1-score au fil des trials, enregistree comme
+        # artefact du run PARENT. Points = F1 de chaque trial ;
+        # ligne = meilleur F1 atteint jusque-la (elle ne peut que monter).
+        ax = optuna.visualization.matplotlib.plot_optimization_history(
+            study, target_name="F1-score (validation)"
+        )
+        ax.set_title("study_RandomForest : evolution du F1-score")
+        ax.figure.set_size_inches(9, 4.5)
+        ax.figure.tight_layout()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "f1_evolution.png"
+            ax.figure.savefig(path, dpi=110)
+            mlflow.log_artifact(str(path), artifact_path="plots")
+        plt.close(ax.figure)
+
     print("\n================ RESULTAT ================")
     print(f"Meilleur trial : trial_{best.number}")
     print(f"F1-score (validation) : {best.value:.4f}")
