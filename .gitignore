@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# MLflow (resultats generes localement, pas de code)
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Images generees (courbes ROC, matrices de confusion)
+outputs/
+
+# Spyder
+.spyproject/
