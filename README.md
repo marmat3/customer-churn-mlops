@@ -70,12 +70,29 @@ python src/optuna_random_forest.py          # run parent : study_RandomForest
 python src/optuna_logistic_regression.py    # run parent : study_LogisticRegression
 ```
 
+### Étude Logistic Regression (étudiant B)
+
+Script : `src/optuna_logistic_regression.py`, même structure que l'étude Random Forest.
+
+| Hyperparamètre | Valeurs |
+|---|---|
+| C | 0,001 à 100 (échelle log) |
+| solver | liblinear, lbfgs |
+| class_weight | None, balanced |
+| penalty | l2 (fixe) |
+| max_iter | 1000 (fixe) |
+
+Note : avec scikit-learn 1.10, `penalty` n'existe plus et `C` est déprécié.
+Le script utilise `alpha = 1/C` et `l1_ratio = 0`, ce qui donne exactement le même modèle.
+
+Test rapide : `python src/optuna_logistic_regression.py --n-trials 3`
+
 ## 5. Résultats (validation)
 
 | Modèle | Meilleur trial | F1-score | Meilleurs hyperparamètres |
 |---|---|---|---|
 | Random Forest | trial_28 | 0,6355 | `n_estimators=122`, `max_depth=19`, `min_samples_split=18`, `min_samples_leaf=4`, `max_features=sqrt`, `class_weight=balanced` |
-| Logistic Regression | à compléter | à compléter | à compléter |
+| Logistic Regression | à compléter (30 trials) | à compléter | test à 3 trials : trial_1, F1 = 0,6191 (`C=0.006`, `solver=lbfgs`, `class_weight=balanced`) |
 
 ## 6. Reproduire le meilleur modèle
 
