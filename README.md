@@ -13,7 +13,8 @@ customer-churn-mlops/
 ├── src/
 │   ├── preprocessing.py              # prétraitement COMMUN (même split pour les deux étudiants)
 │   ├── optuna_random_forest.py       # étudiant A : Random Forest
-│   └── optuna_logistic_regression.py # étudiant B : Logistic Regression
+│   ├── optuna_logistic_regression.py # étudiant B : Logistic Regression
+│   └── final_evaluation.py           # évaluation finale + Model Registry
 ├── requirements.txt
 └── README.md
 ```
@@ -92,10 +93,27 @@ Test rapide : `python src/optuna_logistic_regression.py --n-trials 3`
 | Modèle | Meilleur trial | F1-score | Meilleurs hyperparamètres |
 |---|---|---|---|
 | Random Forest | trial_28 | 0,6355 | `n_estimators=122`, `max_depth=19`, `min_samples_split=18`, `min_samples_leaf=4`, `max_features=sqrt`, `class_weight=balanced` |
-| Logistic Regression | à compléter (30 trials) | à compléter | test à 3 trials : trial_1, F1 = 0,6191 (`C=0.006`, `solver=lbfgs`, `class_weight=balanced`) |
+| Logistic Regression | trial_10 | 0,6265 | `C=0.103`, `solver=lbfgs`, `class_weight=balanced` |
 
-## 6. Reproduire le meilleur modèle
+Le Random Forest obtient le meilleur F1 de validation (0,6355 contre 0,6265). Les deux meilleurs modèles utilisent `class_weight=balanced`.
 
-1. Lancer le serveur MLflow (section 2).
-2. Lancer les deux études (section 4) : le `TPESampler(seed=42)` et le split fixe rendent les résultats reproductibles.
-3. Le meilleur modèle final est réentraîné sur Train + Validation, évalué sur le Test, puis enregistré dans le **MLflow Model Registry** (section à compléter après la comparaison des deux modèles).
+## 6. Évaluation finale et Model Registry
+
+`src/final_evaluation.py` compare les deux études dans MLflow, recharge le modèle du meilleur trial (Random Forest, trial_28), le réentraîne sur **Train + Validation** (5 634 clients), l'évalue **une seule fois sur le Test** (1 409 clients), puis l'enregistre dans le **MLflow Model Registry** sous le nom `telco-churn-best-model`.
+
+| Métrique | Validation (trial_28) | Test (modèle final) |
+|---|---|---|
+| F1-score | 0,6355 | 0,6324 |
+| Recall | 0,7807 | 0,7727 |
+| Precision | 0,5358 | 0,5352 |
+| ROC-AUC | 0,8352 | 0,8428 |
+| Accuracy | 0,7622 | 0,7615 |
+
+Les scores du test sont presque identiques à ceux de la validation : le modèle généralise bien et l'optimisation n'a pas surappris la validation.
+
+## 7. Reproduire le meilleur modèle
+
+1. Installer l'environnement (section 1) et lancer le serveur MLflow (section 2).
+2. Lancer les deux études : `python src/optuna_random_forest.py` puis `python src/optuna_logistic_regression.py`. Le split fixe (`random_state=42`) et le `TPESampler(seed=42)` redonnent les mêmes résultats.
+3. Lancer `python src/final_evaluation.py` : le modèle final est réentraîné, évalué sur le test et enregistré dans le Model Registry (`telco-churn-best-model`).
+4. Pour le réutiliser : `mlflow.sklearn.load_model("models:/telco-churn-best-model/1")`.
